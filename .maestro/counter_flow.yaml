@@ -1,0 +1,24 @@
+appId: com.example.demoFlutterApp
+
+---
+
+# Example Flow: Counter Increment Test
+# This demonstrates basic Maestro functionality for your Flutter app
+
+- launchApp
+- assertVisible: "You have pushed the button this many times:"
+- assertVisible:
+    id: "counter_text"
+- tapOn:
+    id: "increment_button"
+- assertVisible:
+    id: "counter_text"
+- tapOn:
+    id: "increment_button"
+- assertVisible:
+    id: "counter_text"
+- tapOn:
+    id: "increment_button"
+- assertVisible:
+    id: "counter_text"
+

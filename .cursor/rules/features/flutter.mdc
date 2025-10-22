@@ -1,0 +1,84 @@
+---
+description: Flutter development patterns and best practices for the SwiftSend demo app
+alwaysApply: true
+---
+
+# Flutter Development Essentials
+
+## Widget Architecture
+- Use StatefulWidget for interactive components with local state
+- Use StatelessWidget for presentation-only components
+- Extract reusable widgets into separate methods (e.g., `_buildHeader()`, `_buildCard()`)
+- Pass data via constructor parameters, not global state
+- Keep widget build methods focused - delegate complex UI to helper methods
+
+## Navigation Patterns
+- Use `Navigator.push()` with `MaterialPageRoute` for screen transitions
+- Pass data between screens via constructor parameters
+- Use `Navigator.pop()` to return to previous screen
+- Use `Navigator.popUntil((route) => route.isFirst)` to return to home screen
+- Avoid named routes for simple demo apps - direct navigation is clearer
+
+## Form Handling
+- Wrap forms with `Form` widget and use `GlobalKey<FormState>`
+- Use `TextFormField` for input fields with built-in validation
+- Create `TextEditingController` for each field and dispose in `dispose()`
+- Validate on submit, not on every keystroke (use `_formKey.currentState!.validate()`)
+- Use `Semantics` wrapper for accessibility and testing (see testing rules)
+
+## Styling Conventions
+- Use `GoogleFonts.inter()` for consistent typography across the app
+- Define color palette as const Color values (e.g., `const Color(0xFF2196F3)`)
+- Use 8px grid system for spacing (multiples of 8: 8, 16, 24, 32, 48)
+- Apply consistent border radius: 12px for buttons/inputs, 16-20px for cards
+- Use BoxShadow with low opacity (0.05-0.1) for subtle depth
+
+## Material Design 3
+- Set `useMaterial3: true` in ThemeData
+- Use ColorScheme.fromSeed() for consistent color theming
+- Prefer ElevatedButton with custom styling over deprecated FlatButton
+- Use proper elevation levels: 0 for buttons, subtle shadows for cards
+
+## Common UI Patterns
+- **Cards**: White background, rounded corners (16-20px), subtle shadow
+- **Buttons**: 
+  - Primary: Filled with brand color, white text, 56px height
+  - Secondary: Outlined with brand color, colored text
+  - Always include proper padding and min height for touch targets
+- **Input Fields**:
+  - Filled background, rounded borders
+  - Focus state: 2px colored border
+  - Error state: 2px red border
+  - Always include hint text and icons for clarity
+
+## Error Handling
+- Use validator functions in TextFormField for inline validation
+- Return null for valid input, return error message string for invalid
+- Show validation errors only after form submission attempt
+- Use proper error colors (Red: 0xFFEF4444) for visual feedback
+
+## Performance
+- Use `const` constructors wherever possible for compile-time constants
+- Avoid rebuilding entire widget trees - use targeted setState() calls
+- Use ListView.builder() or ListView.separated() for long lists
+- Set `shrinkWrap: true` and `physics: NeverScrollableScrollPhysics()` for nested lists in scrollable parents
+
+## Code Organization
+- Place screens in `lib/screens/` directory
+- One screen per file with descriptive names (e.g., `send_money_screen.dart`)
+- Group related widgets into private methods within the same class
+- Import only what's needed - avoid wildcard imports
+
+## State Management
+- For simple demos, use setState() for local state management
+- No need for complex state management solutions (Provider, Bloc) in demos
+- Pass callbacks down for child-to-parent communication
+- Keep state as close to where it's used as possible
+
+## Formatting
+- Use `flutter format` or auto-format on save
+- Follow Dart style guide for naming:
+  - Classes: PascalCase (e.g., `SendMoneyScreen`)
+  - Variables/methods: camelCase (e.g., `_recipientController`)
+  - Private members: prefix with underscore (e.g., `_buildCard()`)
+  - Constants: lowerCamelCase with const keyword

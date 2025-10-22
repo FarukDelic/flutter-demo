@@ -1,0 +1,188 @@
+---
+description: Maestro UI testing patterns and best practices for Flutter apps
+alwaysApply: false
+---
+
+# Maestro Testing Essentials
+
+## Critical: Element Identification
+- **NEVER use `Key()` widgets alone** - Maestro cannot access Flutter Keys directly
+- **ALWAYS use `Semantics` widget with `identifier` property** for testable elements
+- Wrap interactive widgets (buttons, inputs, cards) with Semantics for Maestro access
+- Use descriptive identifiers that match UI purpose (e.g., `send_money_action`, `recipient_name_field`)
+
+## Semantics Widget Pattern
+```dart
+// ❌ WRONG - Key alone doesn't work with Maestro
+ElevatedButton(
+  key: const Key('submit_button'),
+  onPressed: _onSubmit,
+  child: Text('Submit'),
+)
+
+// ✅ CORRECT - Semantics with identifier
+Semantics(
+  identifier: 'submit_button',
+  button: true,
+  label: 'Submit',
+  child: ElevatedButton(
+    onPressed: _onSubmit,
+    child: Text('Submit'),
+  ),
+)
+```
+
+## Required Semantics Properties
+- `identifier` - String value Maestro uses to find the element (required for testing)
+- `button: true` - For buttons and tappable elements (improves accessibility)
+- `label` - Human-readable description of the element (accessibility + debugging)
+- `child` - The actual widget to wrap
+
+## Input Field Pattern
+```dart
+// Wrap TextFormField with Semantics
+Semantics(
+  identifier: 'email_field',
+  label: 'Email Address',
+  child: TextFormField(
+    controller: _emailController,
+    decoration: InputDecoration(hintText: 'Enter email'),
+  ),
+)
+```
+
+## Button Pattern
+```dart
+// Wrap any tappable widget with Semantics
+Semantics(
+  identifier: 'continue_button',
+  button: true,
+  label: 'Continue',
+  child: ElevatedButton(
+    onPressed: _onContinue,
+    child: Text('Continue'),
+  ),
+)
+```
+
+## Custom Widget Pattern
+```dart
+// For custom tappable widgets like cards
+Semantics(
+  identifier: 'send_money_action',
+  button: true,
+  label: 'Send Money',
+  child: GestureDetector(
+    onTap: _onSendMoney,
+    child: CustomActionCard(...),
+  ),
+)
+```
+
+## YAML Test File Structure
+- Place test files in `.maestro/` directory
+- Use descriptive names ending in `_flow.yaml` (e.g., `send_money_flow.yaml`)
+- Start with `appId:` declaration matching your app's bundle ID
+- Use `---` separator before test steps
+
+## YAML Syntax Rules
+- **String escaping**: Dollar signs ($) in double quotes need NO escape in YAML
+  - ✅ CORRECT: `"$12,845.50"`
+  - ❌ WRONG: `"\$12,845.50"` (causes parsing error)
+- Use consistent indentation (2 spaces)
+- Comments start with `#` and explain test intent
+- Each step is a separate list item starting with `-`
+
+## Common Maestro Commands
+```yaml
+# Launch the app
+- launchApp
+
+# Assert text is visible on screen
+- assertVisible: "Welcome"
+
+# Assert element with ID is visible
+- assertVisible:
+    id: "username_field"
+
+# Tap on element by ID
+- tapOn:
+    id: "login_button"
+
+# Tap on element by text
+- tapOn: "Sign In"
+
+# Input text into field
+- tapOn:
+    id: "email_field"
+- inputText: "user@example.com"
+
+# Scroll down
+- scroll
+
+# Wait for element
+- waitForAnimationToEnd
+```
+
+## Test Flow Organization
+1. **Launch** - Start with `launchApp`
+2. **Verify Initial State** - Assert key elements are visible
+3. **Interact** - Tap buttons, input text sequentially
+4. **Assert State Changes** - Verify each screen transition
+5. **Complete Flow** - End at expected final state
+6. **Return Home** - Verify navigation back to starting point
+
+## Test Best Practices
+- Test one complete user flow per file (e.g., complete send money journey)
+- Add comments before each major step explaining intent
+- Verify state after every navigation (assert new screen loaded)
+- Test happy path first, edge cases in separate flows
+- Keep tests under 20 steps for maintainability
+- Use descriptive element IDs that match feature names
+
+## Identifier Naming Conventions
+- Use snake_case for identifiers (e.g., `send_money_action`)
+- Be specific and descriptive (e.g., `recipient_name_field` not `field1`)
+- Include widget type suffix for clarity:
+  - Buttons: `_button` or `_action` (e.g., `continue_button`)
+  - Input fields: `_field` (e.g., `amount_field`)
+  - Text displays: `_text` (e.g., `balance_text`)
+  - Cards/containers: `_card` (e.g., `transaction_card`)
+
+## Common Pitfalls to Avoid
+- ❌ Don't rely on Flutter Keys alone - wrap with Semantics
+- ❌ Don't escape dollar signs in YAML strings
+- ❌ Don't forget to add identifiers to ALL interactive elements in the flow
+- ❌ Don't test with hardcoded delays - use assertVisible instead
+- ❌ Don't create overly complex flows - split into multiple test files
+- ❌ Don't use generic IDs like `button1`, `field2` - be descriptive
+
+## Running Tests
+```bash
+# Run specific test file
+maestro test .maestro/send_money_flow.yaml
+
+# Run all tests in directory
+maestro test .maestro/
+
+# Run with Maestro Studio (interactive)
+maestro studio
+
+# Record test flow interactively
+maestro record .maestro/new_flow.yaml
+```
+
+## Debugging Failed Tests
+- Check debug output directory (shown in error message)
+- Review screenshots captured at failure point
+- Verify element identifier matches exactly (case-sensitive)
+- Use Maestro Studio to inspect element hierarchy
+- Confirm app is in expected state before failed step
+- Check for timing issues - add assertVisible before interactions
+
+## Integration with CI/CD
+- Maestro tests run on simulators/emulators
+- Ensure Flutter app builds successfully first
+- Launch app before running tests
+- Collect test artifacts (screenshots, logs) for failed runs
+- Consider using Maestro Cloud for parallel execution

@@ -1,0 +1,64 @@
+appId: com.example.demoFlutterApp
+
+---
+
+# Send Money Flow Test
+# This test demonstrates a complete money transfer journey through the SwiftSend app
+
+- launchApp
+
+# Step 1: Verify homepage loaded correctly
+- assertVisible: "Hello, Alex 👋"
+- assertVisible: "Available Balance"
+- assertVisible: "$12,845.50"
+- assertVisible: "Quick Actions"
+
+# Step 2: Tap on Send Money quick action
+- tapOn:
+    id: "send_money_action"
+
+# Step 3: Wait for Send Money screen to load
+- assertVisible: "Who do you want to send money to?"
+- assertVisible: "Recipient Name"
+- assertVisible: "Amount"
+
+# Step 4: Enter recipient name
+- tapOn:
+    id: "recipient_name_field"
+- inputText: "John Smith"
+
+# Step 5: Enter amount
+- tapOn:
+    id: "amount_field"
+- inputText: "150.00"
+
+# Step 6: Tap Continue button
+- tapOn:
+    id: "continue_button"
+
+# Step 7: Verify Confirmation screen loaded
+- assertVisible: "Review your transfer"
+- assertVisible: "John Smith"
+- assertVisible: "USD 150.00"
+- assertVisible: "Transfer fee"
+- assertVisible: "Total"
+
+# Step 8: Confirm and send the transfer
+- tapOn:
+    id: "confirm_send_button"
+
+# Step 9: Verify Success screen loaded
+- assertVisible: "Transfer Successful!"
+- assertVisible: "Your money has been sent successfully"
+- assertVisible: "John Smith"
+- assertVisible: "Tracking Number"
+
+# Step 10: Tap Done to return to homepage
+- tapOn:
+    id: "done_button"
+
+# Step 11: Verify back on homepage
+- assertVisible: "Hello, Alex 👋"
+- assertVisible: "Available Balance"
+- assertVisible: "Quick Actions"
+
